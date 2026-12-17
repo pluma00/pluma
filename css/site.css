@@ -1,0 +1,154 @@
+/* PLUMA · v0
+   Malha e proporções tiradas da apresentação HISTÓRIA_R04:
+   texto nas colunas 1–4, imagem a partir da 6, respiro à direita. */
+
+:root {
+  --vermelho: #cf2123;
+  --branco: #fff;
+  --vazio: #f4f4f4;            /* campo que espera uma imagem */
+
+  --margem: clamp(16px, 1.9vw, 40px);
+  --calha: clamp(12px, 1.5vw, 28px);
+  --corpo: clamp(14px, 1.05vw, 20px);
+  --topo: clamp(120px, 19vh, 220px);
+  --entre: clamp(96px, 20vh, 240px);
+}
+
+@view-transition { navigation: auto; }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html { background: var(--branco); scrollbar-gutter: stable;-webkit-text-size-adjust: 100%; }
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  color: var(--vermelho);
+  font: 400 var(--corpo)/1.35 "Work Sans", system-ui, sans-serif;
+}
+
+main { flex: 1; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+a:hover, [aria-current="page"] { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 1px solid var(--vermelho); outline-offset: 6px; }
+::selection { background: var(--vermelho); color: var(--branco); }
+
+h1, h2 { font-size: inherit; font-weight: 700; text-transform: uppercase; text-wrap: balance; }
+
+.malha {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--calha);
+  padding-inline: var(--margem);
+}
+
+.pular { position: absolute; left: var(--margem); top: -4em; z-index: 10; background: var(--branco); }
+.pular:focus { top: var(--margem); }
+
+/* ---------- cabeçalho ---------- */
+
+.cabeca { position: relative; z-index: 2; padding-top: var(--margem); align-items: start; }
+.cabeca .marca { grid-area: 1 / 10 / auto / -1; justify-self: end; }
+.cabeca .marca img { width: clamp(72px, 6.6vw, 128px); height: auto; view-transition-name: tracos; }
+.cabeca nav { grid-area: 1 / 1 / auto / 10; display: flex; gap: 2.4em; }
+.cabeca nav a { padding-block: .5em; margin-block: -.5em; }
+
+/* ---------- início ---------- */
+
+.inicio { overflow: hidden; }
+
+/* estado final: PLUMA e o menu em lista no centro, logo no canto superior esquerdo */
+.entrada { display: grid; place-content: center; text-align: center; }
+.entrada .marca-final { position: fixed; top: var(--margem); left: var(--margem); width: clamp(72px, 6.6vw, 128px); height: auto; }
+.entrada ul { list-style: none; padding: 0; margin-top: 1.35em; }
+.entrada li a { display: inline-block; padding: .2em .6em; }
+
+/* Abertura: os traços descem do céu, o círculo sobe da terra, o logo se forma,
+   some, e reaparece pequeno no canto, junto com o nome e o menu no centro.
+   Roda uma vez por visita (classe .abertura, posta no <head> do index). */
+.logo { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .abertura .logo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: clamp(150px, 15.4vw, 300px);
+    aspect-ratio: 176 / 184;
+    pointer-events: none;
+    animation: sumir .8s ease 4.2s both;
+  }
+  .logo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .abertura .tracos  { animation: do-ceu 2.6s cubic-bezier(.6, 0, .15, 1) .5s both; }
+  .abertura .circulo { animation: da-terra 2.6s cubic-bezier(.6, 0, .15, 1) .5s both; }
+  .abertura .cortes  { animation: surgir .5s linear 2.9s both; }
+  .abertura .entrada { animation: surgir .9s ease 5s both; }
+}
+@keyframes do-ceu   { from { transform: translate(calc(-50vw + 50% + var(--margem)), calc(-50vh + 50% + var(--margem))); } }
+@keyframes da-terra { from { transform: translate(calc(50vw - 50% - var(--margem)), calc(50vh - 50% - var(--margem))); } }
+@keyframes surgir   { from { opacity: 0; visibility: hidden; } }
+@keyframes sumir    { to { opacity: 0; visibility: hidden; } }
+
+/* ---------- páginas ---------- */
+
+.pagina { padding-top: var(--topo); row-gap: var(--entre); }
+
+.texto { grid-column: 1 / 5; }
+.texto h1, .texto h2 { margin-bottom: 4.5em; }
+.texto p { text-indent: 2em; text-wrap: pretty; }
+.texto p + p { margin-top: 1.35em; }
+.texto .solto { text-indent: 0; }
+
+figure figcaption { margin-top: .6em; }
+.campo { background: var(--vazio); width: 100%; aspect-ratio: var(--prop, 4 / 3); }
+.campo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* posições de imagem que se repetem na apresentação */
+.larga { grid-column: 6 / 12; }
+.media { grid-column: 6 / 10; }
+.recuada { grid-column: 9 / 12; --prop: 2 / 3; }
+
+/* lista de exposições: cada item é uma linha da malha, inteira clicável */
+.exposicao { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+.exposicao .texto h2 { margin-bottom: 0; }
+.exposicao .texto p { text-indent: 0; }
+.exposicao .texto p + p { margin-top: 0; }
+.exposicao .texto .quando { margin-top: 1.35em; }
+.exposicao .campo { transition: background-color .5s ease; }
+.exposicao:hover { text-decoration: none; }
+.exposicao:hover h2 { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+.exposicao:hover .campo { background: var(--vermelho); }
+
+.contato { list-style: none; padding: 0; }
+.contato li + li { margin-top: 1.35em; }
+
+/* ---------- rodapé: terra ---------- */
+
+.terra { display: flex; justify-content: flex-end; padding: var(--entre) var(--margem) var(--margem); }
+.terra a { display: block; width: clamp(28px, 2.7vw, 52px); aspect-ratio: 1; border-radius: 50%; background: var(--vermelho); }
+
+/* ---------- telas pequenas ---------- */
+
+@media (max-width: 760px) {
+  :root { --topo: 88px; --entre: 96px; }
+  .cabeca nav { gap: 1.3em; }
+  .texto { grid-column: 1 / -1; }
+  .texto h1, .texto h2 { margin-bottom: 2.7em; }
+  .pagina { row-gap: 56px; }
+  .larga { grid-column: 1 / -1; }
+  .media { grid-column: 1 / 10; }
+  .recuada { grid-column: 6 / -1; }
+  .exposicao { row-gap: 20px; }
+  .exposicao figure { order: -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .exposicao .campo { transition: none; }
+}

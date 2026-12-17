@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pluma</title>
+  <meta name="description" content="Espaço de exposição, difusão e produção de arte contemporânea em São Paulo.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;700&display=swap">
+  <link rel="stylesheet" href="css/site.css">
+  <script>
+    // Abertura do logo: só na primeira vez em cada visita
+    try {
+      if (!sessionStorage.getItem('pluma')) {
+        document.documentElement.classList.add('abertura');
+        sessionStorage.setItem('pluma', '1');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body class="inicio">
+  <div class="logo" aria-hidden="true">
+    <img class="circulo" src="assets/logo-circulo.svg" alt="">
+    <img class="tracos" src="assets/logo-tracos.svg" alt="">
+    <img class="cortes" src="assets/logo-cortes.svg" alt="">
+  </div>
+
+  <main class="entrada">
+    <img class="marca-final" src="assets/logo.svg" width="176" height="184" alt="">
+    <h1>Pluma</h1>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="exposicoes.html">Exposições</a></li>
+        <li><a href="sobre.html">Sobre</a></li>
+        <li><a href="contato.html">Contato</a></li>
+      </ul>
+    </nav>
+  </main>
+</body>
+</html>
