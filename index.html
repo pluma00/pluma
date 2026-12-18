@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="abertura">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,13 +11,24 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;700&display=swap">
   <link rel="stylesheet" href="css/site.css">
   <script>
-    // Abertura do logo: só na primeira vez em cada visita
-    try {
-      if (!sessionStorage.getItem('pluma')) {
-        document.documentElement.classList.add('abertura');
-        sessionStorage.setItem('pluma', '1');
-      }
-    } catch (e) {}
+    // A abertura do logo roda toda vez que se chega à home (classe .abertura no <html>).
+    // Na primeira vez da visita, no ritmo normal; quando se volta para a home, 1,5× mais
+    // rápida (classe .volta). Se o navegador devolve a página guardada (botão voltar),
+    // ela recomeça, também mais rápida.
+    (function () {
+      var html = document.documentElement;
+      try {
+        if (sessionStorage.getItem('pluma')) html.classList.add('volta');
+        else sessionStorage.setItem('pluma', '1');
+      } catch (e) {}
+      addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        html.classList.add('volta');
+        html.classList.remove('abertura');
+        void html.offsetWidth;
+        html.classList.add('abertura');
+      });
+    })();
   </script>
 </head>
 <body class="inicio">
@@ -27,16 +38,24 @@
     <img class="cortes" src="assets/logo-cortes.svg" alt="">
   </div>
 
-  <main class="entrada">
-    <img class="marca-final" src="assets/logo.svg" width="176" height="184" alt="">
-    <h1>Pluma</h1>
-    <nav aria-label="Principal">
-      <ul>
-        <li><a href="exposicoes.html">Exposições</a></li>
-        <li><a href="sobre.html">Sobre</a></li>
-        <li><a href="contato.html">Contato</a></li>
-      </ul>
-    </nav>
+  <!-- a home não tem seta de volta, mas guarda o lugar dela:
+       assim PLUMA cai exatamente onde ficam os títulos das outras páginas -->
+  <header class="cabeca" aria-hidden="true">
+    <span class="voltar reserva"><svg viewBox="0 0 32 16"></svg></span>
+  </header>
+
+  <main id="conteudo" class="pagina malha">
+    <div class="texto indice">
+      <h1>Pluma</h1>
+      <nav aria-label="Principal">
+        <ul>
+          <li><a href="exposicoes.html">Programação</a></li>
+          <li><a href="espaco.html">Espaço</a></li>
+          <li><a href="apoiadores.html">Apoiadores</a></li>
+          <li><a href="contato.html">Contatos</a></li>
+        </ul>
+      </nav>
+    </div>
   </main>
 </body>
 </html>

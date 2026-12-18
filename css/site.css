@@ -33,7 +33,7 @@ body {
 main { flex: 1; }
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
-a:hover, [aria-current="page"] { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+a:hover, [aria-current] { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
 :focus-visible { outline: 1px solid var(--vermelho); outline-offset: 6px; }
 ::selection { background: var(--vermelho); color: var(--branco); }
 
@@ -46,64 +46,91 @@ h1, h2 { font-size: inherit; font-weight: 700; text-transform: uppercase; text-w
   padding-inline: var(--margem);
 }
 
-.pular { position: absolute; left: var(--margem); top: -4em; z-index: 10; background: var(--branco); }
-.pular:focus { top: var(--margem); }
+/* ---------- cabeçalho: só a seta de volta ao menu principal ---------- */
 
-/* ---------- cabeçalho ---------- */
+.cabeca { position: relative; z-index: 2; padding: var(--margem) var(--margem) 0; }
+.voltar { display: inline-block; padding: .6em; margin: -.6em; }
+.voltar svg { display: block; width: clamp(28px, 2.2vw, 44px); height: auto; overflow: visible; fill: none; stroke: currentColor; transition: transform .3s ease; }
+.voltar path { stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.voltar:hover svg { transform: translateX(-4px); }
 
-.cabeca { position: relative; z-index: 2; padding-top: var(--margem); align-items: start; }
-.cabeca .marca { grid-area: 1 / 10 / auto / -1; justify-self: end; }
-.cabeca .marca img { width: clamp(72px, 6.6vw, 128px); height: auto; view-transition-name: tracos; }
-.cabeca nav { grid-area: 1 / 1 / auto / 10; display: flex; gap: 2.4em; }
-.cabeca nav a { padding-block: .5em; margin-block: -.5em; }
+/* título sozinho no topo de uma lista (Apoiadores, Projetos) */
+.titulo-pagina { grid-column: 1 / -1; margin-bottom: calc(4.5em - var(--entre)); }
+
+/* Exposições: o título no lugar de sempre, Anteriores · Atual · Futuras logo abaixo
+   (como a lista do Espaço) e o resto da página desce */
+.topo-pagina { grid-column: 1 / -1; }
+.topo-pagina h1 { margin-bottom: 1.35em; }
+.opcoes { display: flex; flex-wrap: wrap; column-gap: 2.4em; }
+.opcoes .destaque { font-weight: 700; }   /* Atual, no meio, sempre em negrito */
 
 /* ---------- início ---------- */
 
 .inicio { overflow: hidden; }
+/* a home (e o Espaço, que se mede pela bola do logo) não rola: sem a faixa reservada
+   à barra de rolagem, o centro é o centro real da tela */
+html:has(.inicio, .desenho) { scrollbar-gutter: auto; }
 
-/* estado final: PLUMA e o menu em lista no centro, logo no canto superior esquerdo */
-.entrada { display: grid; place-content: center; text-align: center; }
-.entrada .marca-final { position: fixed; top: var(--margem); left: var(--margem); width: clamp(72px, 6.6vw, 128px); height: auto; }
-.entrada ul { list-style: none; padding: 0; margin-top: 1.35em; }
-.entrada li a { display: inline-block; padding: .2em .6em; }
+/* largura do logo da home; o raio da bola é 29.7 / 176 dela */
+:root { --logo: clamp(150px, 15.4vw, 300px); --raio-bola: calc(var(--logo) * .16875); }
 
-/* Abertura: os traços descem do céu, o círculo sobe da terra, o logo se forma,
-   some, e reaparece pequeno no canto, junto com o nome e o menu no centro.
-   Roda uma vez por visita (classe .abertura, posta no <head> do index). */
-.logo { display: none; }
+/* estado final: o logo fica no meio da tela, e PLUMA com o menu em lista ficam no canto,
+   na mesma diagramação das outras páginas (título no lugar de sempre, lista logo abaixo) */
+.reserva { visibility: hidden; }   /* o lugar da seta, que a home não tem */
 
-@media (prefers-reduced-motion: no-preference) {
-  .abertura .logo {
-    display: block;
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    width: clamp(150px, 15.4vw, 300px);
-    aspect-ratio: 176 / 184;
-    pointer-events: none;
-    animation: sumir .8s ease 4.2s both;
-  }
-  .logo img { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-  .abertura .tracos  { animation: do-ceu 2.6s cubic-bezier(.6, 0, .15, 1) .5s both; }
-  .abertura .circulo { animation: da-terra 2.6s cubic-bezier(.6, 0, .15, 1) .5s both; }
-  .abertura .cortes  { animation: surgir .5s linear 2.9s both; }
-  .abertura .entrada { animation: surgir .9s ease 5s both; }
+/* o logo fica sempre no meio, com a bola (e não o logo inteiro) no centro da tela:
+   centro da bola dentro do logo = cx 140.28 / 176, cy 150.89 / 184 */
+.logo {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: var(--logo);
+  aspect-ratio: 176 / 184;
+  pointer-events: none;
+  --bola-x: 79.7045%;
+  --bola-y: 82.0054%;
+  translate: calc(50% - var(--bola-x)) calc(50% - var(--bola-y));
 }
-@keyframes do-ceu   { from { transform: translate(calc(-50vw + 50% + var(--margem)), calc(-50vh + 50% + var(--margem))); } }
-@keyframes da-terra { from { transform: translate(calc(50vw - 50% - var(--margem)), calc(50vh - 50% - var(--margem))); } }
+.logo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Abertura: os traços descem do céu, o círculo sobe da terra, o logo se forma e fica;
+   aí o nome e o menu aparecem no canto.
+   Roda toda vez que se chega à home (classe .abertura, no <html> do index):
+   na primeira vez da visita no ritmo normal; quando se volta para a home (classe .volta),
+   1,5× mais rápida. Todos os tempos e esperas são divididos pelo ritmo. */
+.abertura { --ritmo: 1; }
+.abertura.volta { --ritmo: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .abertura .tracos  { animation: do-ceu calc(2.6s / var(--ritmo)) cubic-bezier(.6, 0, .15, 1) calc(.5s / var(--ritmo)) both; }
+  .abertura .circulo { animation: da-terra calc(2.6s / var(--ritmo)) cubic-bezier(.6, 0, .15, 1) calc(.5s / var(--ritmo)) both; }
+  .abertura .cortes  { animation: surgir calc(.5s / var(--ritmo)) linear calc(2.9s / var(--ritmo)) both; }
+  .abertura .inicio main { animation: surgir calc(.9s / var(--ritmo)) ease calc(3.4s / var(--ritmo)) both; }
+}
+/* os traços partem do canto superior esquerdo (descontando o deslocamento acima);
+   a bola parte bem de fora da tela, na diagonal além do canto inferior direito: o começo lento
+   do movimento acontece fora de vista e ela entra já rápida, sem parar no canto.
+   16.875% e 16.141% = raio (29.7) / largura e altura do logo */
+@keyframes do-ceu   { from { transform: translate(calc(-50vw + var(--bola-x) + var(--margem)), calc(-50vh + var(--bola-y) + var(--margem))); } }
+@keyframes da-terra { from { transform: translate(calc(100vw + 16.875%), calc(100vh + 16.141%)); } }
 @keyframes surgir   { from { opacity: 0; visibility: hidden; } }
-@keyframes sumir    { to { opacity: 0; visibility: hidden; } }
 
 /* ---------- páginas ---------- */
 
-.pagina { padding-top: var(--topo); row-gap: var(--entre); }
+/* sem rodapé: o respiro do fim da página fica no próprio conteúdo */
+.pagina { padding-top: var(--topo); padding-bottom: var(--entre); row-gap: var(--entre); align-content: start; }   /* páginas curtas não esticam as linhas da malha */
 
 .texto { grid-column: 1 / 5; }
 .texto h1, .texto h2 { margin-bottom: 4.5em; }
 .texto p { text-indent: 2em; text-wrap: pretty; }
 .texto p + p { margin-top: 1.35em; }
 .texto .solto { text-indent: 0; }
+
+/* subtítulo: o espaço da exposição, logo abaixo do título
+   (Salão, dentro da casa; Jardim, do lado de fora) */
+.subtitulo { display: block; font-weight: 400; text-transform: none; }   /* como escrito: Salão, Jardim */
+.texto hgroup { margin-bottom: 4.5em; }
+.texto hgroup h1, .texto hgroup h2 { margin-bottom: 0; }
+.texto hgroup p { text-indent: 0; }
 
 figure figcaption { margin-top: .6em; }
 .campo { background: var(--vazio); width: 100%; aspect-ratio: var(--prop, 4 / 3); }
@@ -114,41 +141,109 @@ figure figcaption { margin-top: .6em; }
 .media { grid-column: 6 / 10; }
 .recuada { grid-column: 9 / 12; --prop: 2 / 3; }
 
-/* lista de exposições: cada item é uma linha da malha, inteira clicável */
-.exposicao { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
-.exposicao .texto h2 { margin-bottom: 0; }
-.exposicao .texto p { text-indent: 0; }
-.exposicao .texto p + p { margin-top: 0; }
-.exposicao .texto .quando { margin-top: 1.35em; }
-.exposicao .campo { transition: background-color .5s ease; }
-.exposicao:hover { text-decoration: none; }
-.exposicao:hover h2 { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
-.exposicao:hover .campo { background: var(--vermelho); }
+/* listas (exposições, projetos): cada item é uma linha da malha;
+   quando é link, a linha inteira é clicável */
+.item { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+.item .texto h2, .item .texto hgroup { margin-bottom: 0; }
+.item .texto p { text-indent: 0; }
+.item .texto p + p { margin-top: 0; }
+.item .texto .quando { margin-top: 1.35em; }
+a.item .campo { transition: background-color .5s ease; }
+a.item:hover { text-decoration: none; }
+a.item:hover h2 { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+a.item:hover .campo { background: var(--vermelho); }
 
-.contato { list-style: none; padding: 0; }
-.contato li + li { margin-top: 1.35em; }
+/* listas de linhas (exposições anteriores, apoiadores): cada linha é um li com um bloco dentro
+   (um link, quando a linha abre uma página). Título e subtítulo nas colunas 1–4,
+   o segundo dado a partir da 6, o terceiro a partir da 9 */
+.lista { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: 2em; list-style: none; padding: 0; }
+.lista li, .lista li > * { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+.lista a:hover { text-decoration: none; }
+.lista a:hover .titulo strong { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+.lista .titulo { grid-column: 1 / 5; text-transform: uppercase; }
+.lista li > * > :nth-child(2) { grid-column: 6 / 9; }    /* artista · logo */
+.lista li > * > :nth-child(3) { grid-column: 9 / 12; }   /* datas · o que apoia */
 
-/* ---------- rodapé: terra ---------- */
+/* apoiadores: o logo fica na linha, todos na mesma caixa (desenhados em 3 × 1) */
+.lista-marcas { row-gap: 2.6em; }
+.lista-marcas li > * { align-items: center; }
+.lista .marca { width: 13em; max-width: 100%; height: auto; }
 
-.terra { display: flex; justify-content: flex-end; padding: var(--entre) var(--margem) var(--margem); }
-.terra a { display: block; width: clamp(28px, 2.7vw, 52px); aspect-ratio: 1; border-radius: 50%; background: var(--vermelho); }
+/* página de cada apoiador: agradecimento e história à esquerda, logo ao lado, a partir da 6 */
+.marca-apoiador { grid-column: 6 / 9; }
+.marca-apoiador img { width: 100%; height: auto; }
+
+/* em cartaz: Salão e Jardim expõem ao mesmo tempo; cada mostra é um bloco da malha,
+   e entre uma e outra o respiro dobra */
+.mostra { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: var(--entre); }
+.mostra + .mostra { margin-top: var(--entre); }
+
+/* páginas-índice (Espaço, Contatos): o título no mesmo lugar das outras páginas,
+   com a lista logo abaixo, como o menu da home */
+.texto.indice h1 { margin-bottom: 1.35em; }
+.indice ul { list-style: none; padding: 0; }
+.indice ul + ul { margin-top: 1.35em; }
+.indice li a { display: inline-block; padding: .2em .6em; margin-inline: -.6em; }
+.indice li span { display: inline-block; padding-block: .2em; }   /* linhas que não são link: mesma altura */
+
+/* Espaço e Contatos: um desenho medido pela bola do logo da home, com a mesma largura do logo.
+   Na horizontal, centrado pela bola (o centro da tela); na vertical, a linha de base do desenho
+   fica na base da bola, a tangente de baixo. --base diz onde está essa linha, em % da altura
+   do desenho a partir do topo (sem ela, é a borda de baixo) */
+.desenho {
+  position: fixed;
+  left: 50%;
+  top: calc(50% + var(--raio-bola));
+  width: var(--logo);
+  translate: -50% calc(-1 * var(--base, 100%));
+  pointer-events: none;
+}
+.desenho img { width: 100%; height: auto; }
+/* Espaço, o portão: a base é o pé do muro, onde começa a calçada = (3232.7 − 259) / 3647 */
+.portao { --base: 81.5382%; }
+/* Contatos, as cerâmicas da parede: 1,5 vez a largura do logo; a base é a borda de baixo
+   das peças mais baixas, que é a borda de baixo do desenho */
+.ceramica { width: calc(var(--logo) * 1.5); }
+
+/* título que só os leitores de tela leem */
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Lugar: os dois diagramas da casa lado a lado, na mesma escala, ao lado do texto
+   (texto nas colunas 1–4, diagramas a partir da 6); no celular vão para baixo do texto */
+.diagramas { grid-column: 6 / -1; align-self: center; min-width: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: var(--calha); }
+.diagramas img { min-width: 0; height: auto; }
+.diagramas img:first-child { flex: 0 1 45%; }
+.diagramas img:last-child { flex: 0 1 41.8%; }   /* 1612 / 1735 × 45%: mesma escala do primeiro */
 
 /* ---------- telas pequenas ---------- */
 
 @media (max-width: 760px) {
   :root { --topo: 88px; --entre: 96px; }
-  .cabeca nav { gap: 1.3em; }
+  .opcoes { column-gap: 1.3em; }
+  .titulo-pagina { margin-bottom: calc(2.7em - 56px); }
   .texto { grid-column: 1 / -1; }
-  .texto h1, .texto h2 { margin-bottom: 2.7em; }
+  .texto h1, .texto h2, .texto hgroup { margin-bottom: 2.7em; }
   .pagina { row-gap: 56px; }
+  .mostra { row-gap: 56px; }
+  .lista { row-gap: 2.2em; }
+  .lista li > * { display: flex; flex-direction: column; align-items: flex-start; }   /* no celular, uma informação por linha */
+  .lista .marca { width: 9.5em; margin-block: .7em; }
+  .marca-apoiador { grid-column: 1 / 8; }
+  .diagramas { grid-column: 1 / -1; flex-direction: column; align-items: flex-start; row-gap: 40px; }
+  .diagramas img:first-child { flex: none; width: 100%; }
+  .diagramas img:last-child { flex: none; width: 92.9%; }
   .larga { grid-column: 1 / -1; }
   .media { grid-column: 1 / 10; }
   .recuada { grid-column: 6 / -1; }
-  .exposicao { row-gap: 20px; }
-  .exposicao figure { order: -1; }
+  .item { row-gap: 20px; }
+  .item figure { order: -1; }
+  /* Contatos: em celular de tela baixa a bola sobe e as cerâmicas encostariam no texto.
+     Ali elas descem só o necessário para ficar a 56px (o respiro da malha no celular) abaixo do texto,
+     que acaba em 302px; nas outras telas seguem na base da bola. 1.5 × 508 / 1323 = altura do desenho */
+  .ceramica { top: max(calc(50% + var(--raio-bola)), calc(302px + 56px + var(--logo) * 1.5 * 508 / 1323)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
-  .exposicao .campo { transition: none; }
+  a.item .campo { transition: none; }
 }

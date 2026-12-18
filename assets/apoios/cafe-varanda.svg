@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="240" height="80">
+  <!-- logo hipotético, só para simulação -->
+  <g fill="none" stroke="#1d1d1b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 34h40v10a20 20 0 0 1-40 0z"/>
+    <path d="M50 38h5a7 7 0 0 1 0 14h-6"/>
+    <path d="M22 26c-3-4 3-6 0-11M34 26c-3-4 3-6 0-11"/>
+  </g>
+  <g fill="#1d1d1b" font-family="Georgia, 'Times New Roman', serif" font-style="italic">
+    <text x="76" y="40" font-size="15">Café</text>
+    <text x="75" y="64" font-size="30">Varanda</text>
+  </g>
+</svg>
