@@ -11,31 +11,57 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;700&display=swap">
   <link rel="stylesheet" href="css/site.css">
   <script>
-    // A abertura do logo roda toda vez que se chega à home (classe .abertura no <html>).
-    // Na primeira vez da visita, no ritmo normal; quando se volta para a home, 1,5× mais
-    // rápida (classe .volta). Se o navegador devolve a página guardada (botão voltar),
-    // ela recomeça, também mais rápida.
+    // A abertura do logo (classe .abertura no <html>) roda só na primeira chegada à home
+    // na visita. Quando se volta para a home das outras páginas, a classe sai e o logo,
+    // PLUMA e o menu já aparecem no lugar, sem animação. Se o navegador devolve a página
+    // guardada (botão voltar), ela fica como estava, também sem animação.
+    // A cor da home muda a cada chegada: a visita começa na vermelha e, a cada volta,
+    // passa para a seguinte (vermelha, preta, branca, e de novo vermelha). As cores estão no CSS.
     (function () {
       var html = document.documentElement;
+      var cores = ['vermelho', 'preto', 'branco'];
+      function proximaCor() {
+        var i = 0;
+        try {
+          var guardada = sessionStorage.getItem('pluma-cor');
+          if (guardada !== null) i = (Number(guardada) + 1) % cores.length;
+          sessionStorage.setItem('pluma-cor', String(i));
+        } catch (e) {}
+        html.setAttribute('data-cor', cores[i]);
+      }
+      proximaCor();
       try {
-        if (sessionStorage.getItem('pluma')) html.classList.add('volta');
+        if (sessionStorage.getItem('pluma')) html.classList.remove('abertura');
         else sessionStorage.setItem('pluma', '1');
       } catch (e) {}
       addEventListener('pageshow', function (e) {
         if (!e.persisted) return;
-        html.classList.add('volta');
+        proximaCor();
+        // se saiu no meio da abertura, ela não recomeça: tudo aparece já no lugar
         html.classList.remove('abertura');
-        void html.offsetWidth;
-        html.classList.add('abertura');
       });
     })();
   </script>
 </head>
 <body class="inicio">
+  <!-- as linhas que cortam a bola (brancas no logo sobre fundo branco) são o fundo,
+       então aqui elas vazam a bola e os traços e deixam ver a imagem por trás -->
+
   <div class="logo" aria-hidden="true">
-    <img class="circulo" src="assets/logo-circulo.svg" alt="">
-    <img class="tracos" src="assets/logo-tracos.svg" alt="">
-    <img class="cortes" src="assets/logo-cortes.svg" alt="">
+    <svg class="circulo" viewBox="0 0 176 184">
+      <mask id="corte-bola" maskUnits="userSpaceOnUse" x="0" y="0" width="176" height="184">
+        <rect width="176" height="184" fill="#fff"/>
+        <path class="cortes" d="M164.11 168.61 121.27 171.78M161.15 130.15 157.96 174.75M169.27 144.46 136.23 121.48" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+      </mask>
+      <circle cx="140.28" cy="150.89" r="29.7" fill="currentColor" mask="url(#corte-bola)"/>
+    </svg>
+    <svg class="tracos" viewBox="0 0 176 184">
+      <mask id="corte-tracos" maskUnits="userSpaceOnUse" x="0" y="0" width="176" height="184">
+        <rect width="176" height="184" fill="#fff"/>
+        <path class="cortes" d="M164.11 168.61 121.27 171.78M161.15 130.15 157.96 174.75M169.27 144.46 136.23 121.48" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+      </mask>
+      <path d="M150.97 169.74 4.4 180.59M170.17 3.88 158.58 166.06M164.37 141.06 29.22 47.04" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" mask="url(#corte-tracos)"/>
+    </svg>
   </div>
 
   <!-- a home não tem seta de volta, mas guarda o lugar dela:
@@ -50,7 +76,8 @@
       <nav aria-label="Principal">
         <ul>
           <li><a href="exposicoes.html">Programação</a></li>
-          <li><a href="espaco.html">Espaço</a></li>
+          <li><a href="projetos.html">Projetos</a></li>
+          <li><a href="lugar.html">Espaço</a></li>
           <li><a href="apoiadores.html">Apoiadores</a></li>
           <li><a href="contato.html">Contatos</a></li>
         </ul>

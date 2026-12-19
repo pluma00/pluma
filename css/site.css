@@ -58,7 +58,7 @@ h1, h2 { font-size: inherit; font-weight: 700; text-transform: uppercase; text-w
 .titulo-pagina { grid-column: 1 / -1; margin-bottom: calc(4.5em - var(--entre)); }
 
 /* Exposições: o título no lugar de sempre, Anteriores · Atual · Futuras logo abaixo
-   (como a lista do Espaço) e o resto da página desce */
+   (como a lista de Contatos) e o resto da página desce */
 .topo-pagina { grid-column: 1 / -1; }
 .topo-pagina h1 { margin-bottom: 1.35em; }
 .opcoes { display: flex; flex-wrap: wrap; column-gap: 2.4em; }
@@ -67,7 +67,52 @@ h1, h2 { font-size: inherit; font-weight: 700; text-transform: uppercase; text-w
 /* ---------- início ---------- */
 
 .inicio { overflow: hidden; }
-/* a home (e o Espaço, que se mede pela bola do logo) não rola: sem a faixa reservada
+
+/* home em três cores, que se alternam a cada volta para a home (o script no index.html põe
+   data-cor no <html>; sem ele, fica a vermelha):
+   vermelha: fundo vermelho; textos, logo e desenho brancos
+   preta:    fundo preto; logo vermelho; textos e desenho brancos
+   branca:   fundo branco; textos, logo e desenho vermelhos
+   O fundo é o da página toda, para cobrir também o alto da tela no celular, onde o desenho
+   começa mais embaixo. As linhas que cortam a bola vazam e mostram o fundo (ver o logo no index.html). */
+html:has(.inicio)               { --fundo: var(--vermelho); --tinta: var(--branco);   --bola: var(--branco);   background: var(--fundo); }
+html[data-cor="preto"]:has(.inicio)  { --fundo: #000;           --tinta: var(--branco);   --bola: var(--vermelho); }
+html[data-cor="branco"]:has(.inicio) { --fundo: var(--branco);  --tinta: var(--vermelho); --bola: var(--vermelho); }
+/* O desenho de linha fica deitado (girado 90° para a esquerda) e inteiro. É um SVG de linhas finas
+   (1px, que não engrossam nem afinam com o tamanho da tela), em dois arquivos já pintados:
+   linhas brancas (vermelha e preta) e vermelhas (branca). Não dá para usar um só como máscara
+   e pintar pelo CSS: aberto direto do disco, o navegador bloqueia a máscara e o desenho some.
+   Ele é o maior que cabe dentro da margem do site, com a margem de cima e a da esquerda um pouco
+   maiores: assim desce e vai para a direita (uns 30px e 18px numa tela de 1440 × 820) e fica 8%
+   menor, sem cortar, e as linhas deixam de cruzar o logo (passam a uns 11px dele ou mais) e o menu */
+.inicio::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  padding: calc(var(--margem) + 7.5vh) var(--margem) var(--margem) calc(var(--margem) + 4.5vh);
+  background: url("../assets/inicio-fundo-branco.svg") center / contain no-repeat content-box;
+}
+html[data-cor="branco"] .inicio::before { background-image: url("../assets/inicio-fundo-vermelho.svg"); }
+/* no celular o desenho é estreito e a bola cairia no meio dele: ali ele fica embaixo do logo,
+   no espaço entre a bola (24px abaixo dela) e a margem de baixo. O topo repete a conta
+   do centro da bola no celular (ver .logo no fim do arquivo) */
+@media (max-width: 760px) {
+  .inicio::before {
+    top: calc(max(50%, calc(307px + 24px + var(--logo) * .59574)) + var(--raio-bola) + 24px);
+    padding: 0 var(--margem) var(--margem);
+    background-position: center top;
+  }
+}
+.logo { color: var(--bola); }   /* a bola e os traços, desenhados no index.html */
+/* textos da home na cor da tinta, como o desenho; PLUMA (negrito, como todo título) e o menu
+   um pouco maiores, para ler melhor sobre o desenho */
+.inicio { color: var(--tinta); }
+.inicio :focus-visible { outline-color: var(--tinta); }
+.inicio ::selection { background: var(--tinta); color: var(--fundo); }
+.inicio main { font-size: 1.15em; }
+
+/* a home (e Contatos, que se mede pela bola do logo) não rola: sem a faixa reservada
    à barra de rolagem, o centro é o centro real da tela */
 html:has(.inicio, .desenho) { scrollbar-gutter: auto; }
 
@@ -79,27 +124,26 @@ html:has(.inicio, .desenho) { scrollbar-gutter: auto; }
 .reserva { visibility: hidden; }   /* o lugar da seta, que a home não tem */
 
 /* o logo fica sempre no meio, com a bola (e não o logo inteiro) no centro da tela:
-   centro da bola dentro do logo = cx 140.28 / 176, cy 150.89 / 184 */
+   centro da bola dentro do logo = cx 140.28 / 176, cy 150.89 / 184.
+   --centro-y é a altura do centro da bola (no celular de tela baixa ela desce, ver lá embaixo) */
 .logo {
   position: fixed;
-  inset: 0;
-  margin: auto;
+  left: 50%;
+  top: var(--centro-y, 50%);
   width: var(--logo);
   aspect-ratio: 176 / 184;
   pointer-events: none;
   --bola-x: 79.7045%;
   --bola-y: 82.0054%;
-  translate: calc(50% - var(--bola-x)) calc(50% - var(--bola-y));
+  translate: calc(-1 * var(--bola-x)) calc(-1 * var(--bola-y));
 }
-.logo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.logo img, .logo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* Abertura: os traços descem do céu, o círculo sobe da terra, o logo se forma e fica;
    aí o nome e o menu aparecem no canto.
-   Roda toda vez que se chega à home (classe .abertura, no <html> do index):
-   na primeira vez da visita no ritmo normal; quando se volta para a home (classe .volta),
-   1,5× mais rápida. Todos os tempos e esperas são divididos pelo ritmo. */
+   Roda só na primeira chegada à home na visita (classe .abertura, no <html> do index; nas voltas
+   o script a tira e tudo já aparece no lugar). Todos os tempos e esperas são divididos pelo ritmo. */
 .abertura { --ritmo: 1; }
-.abertura.volta { --ritmo: 1.5; }
 @media (prefers-reduced-motion: no-preference) {
   .abertura .tracos  { animation: do-ceu calc(2.6s / var(--ritmo)) cubic-bezier(.6, 0, .15, 1) calc(.5s / var(--ritmo)) both; }
   .abertura .circulo { animation: da-terra calc(2.6s / var(--ritmo)) cubic-bezier(.6, 0, .15, 1) calc(.5s / var(--ritmo)) both; }
@@ -178,7 +222,7 @@ a.item:hover .campo { background: var(--vermelho); }
 .mostra { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: var(--entre); }
 .mostra + .mostra { margin-top: var(--entre); }
 
-/* páginas-índice (Espaço, Contatos): o título no mesmo lugar das outras páginas,
+/* páginas-índice (Contatos): o título no mesmo lugar das outras páginas,
    com a lista logo abaixo, como o menu da home */
 .texto.indice h1 { margin-bottom: 1.35em; }
 .indice ul { list-style: none; padding: 0; }
@@ -186,7 +230,7 @@ a.item:hover .campo { background: var(--vermelho); }
 .indice li a { display: inline-block; padding: .2em .6em; margin-inline: -.6em; }
 .indice li span { display: inline-block; padding-block: .2em; }   /* linhas que não são link: mesma altura */
 
-/* Espaço e Contatos: um desenho medido pela bola do logo da home, com a mesma largura do logo.
+/* Contatos: um desenho medido pela bola do logo da home, com a largura do logo.
    Na horizontal, centrado pela bola (o centro da tela); na vertical, a linha de base do desenho
    fica na base da bola, a tangente de baixo. --base diz onde está essa linha, em % da altura
    do desenho a partir do topo (sem ela, é a borda de baixo) */
@@ -199,9 +243,7 @@ a.item:hover .campo { background: var(--vermelho); }
   pointer-events: none;
 }
 .desenho img { width: 100%; height: auto; }
-/* Espaço, o portão: a base é o pé do muro, onde começa a calçada = (3232.7 − 259) / 3647 */
-.portao { --base: 81.5382%; }
-/* Contatos, as cerâmicas da parede: 1,5 vez a largura do logo; a base é a borda de baixo
+/* as cerâmicas da parede: 1,5 vez a largura do logo; a base é a borda de baixo
    das peças mais baixas, que é a borda de baixo do desenho */
 .ceramica { width: calc(var(--logo) * 1.5); }
 
@@ -237,6 +279,11 @@ a.item:hover .campo { background: var(--vermelho); }
   .recuada { grid-column: 6 / -1; }
   .item { row-gap: 20px; }
   .item figure { order: -1; }
+  /* Home: em celular de tela baixa a bola sobe e o traço diagonal do logo cruzaria o menu.
+     Ali o logo desce só o necessário para a ponta de cima desse traço ficar 24px abaixo do menu,
+     que acaba em 307px (o menu da home é 1,15 vez maior); nas outras telas a bola segue no centro.
+     .59574 = (150.89 − 46.04) / 176, da ponta do traço até o centro da bola, em larguras do logo */
+  .logo { --centro-y: max(50%, calc(307px + 24px + var(--logo) * .59574)); }
   /* Contatos: em celular de tela baixa a bola sobe e as cerâmicas encostariam no texto.
      Ali elas descem só o necessário para ficar a 56px (o respiro da malha no celular) abaixo do texto,
      que acaba em 302px; nas outras telas seguem na base da bola. 1.5 × 508 / 1323 = altura do desenho */
