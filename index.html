@@ -11,27 +11,38 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;700&display=swap">
   <link rel="stylesheet" href="css/site.css">
   <script>
-    // A abertura do logo (classe .abertura no <html>) roda só na primeira chegada à home
-    // na visita. Quando se volta para a home das outras páginas, a classe sai e o logo,
-    // PLUMA e o menu já aparecem no lugar, sem animação. Se o navegador devolve a página
-    // guardada (botão voltar), ela fica como estava, também sem animação.
-    // A cor da home muda a cada chegada: a visita começa na vermelha e, a cada volta,
-    // passa para a seguinte (vermelha, preta, branca, e de novo vermelha). As cores estão no CSS.
+    // A abertura do logo (classe .abertura no <html>) roda na primeira chegada à home
+    // na visita e toda vez que a página é recarregada. Quando se volta para a home das outras
+    // páginas, a classe sai e o logo, PLUMA e o menu já aparecem no lugar, sem animação.
+    // Se o navegador devolve a página guardada (botão voltar), ela fica como estava, também sem animação.
+    // A home tem quatro fundos: as duas cores (vermelha e branca) com os dois desenhos
+    // (o primeiro e o da v19). A cada chegada à home um deles é sorteado, nunca o mesmo
+    // da vez anterior, para que a troca sempre se veja. Cores e desenhos estão no CSS.
     (function () {
       var html = document.documentElement;
-      var cores = ['vermelho', 'preto', 'branco'];
+      var homes = [['vermelho', '1'], ['branco', '2'], ['vermelho', '2'], ['branco', '1']];
       function proximaCor() {
-        var i = 0;
+        var i = Math.floor(Math.random() * homes.length);
         try {
-          var guardada = sessionStorage.getItem('pluma-cor');
-          if (guardada !== null) i = (Number(guardada) + 1) % cores.length;
-          sessionStorage.setItem('pluma-cor', String(i));
+          var guardada = sessionStorage.getItem('pluma-home');
+          var anterior = Number(guardada);
+          if (guardada !== null && anterior >= 0 && anterior < homes.length) {
+            // sorteia entre os outros três
+            i = (anterior + 1 + Math.floor(Math.random() * (homes.length - 1))) % homes.length;
+          }
+          sessionStorage.setItem('pluma-home', String(i));
         } catch (e) {}
-        html.setAttribute('data-cor', cores[i]);
+        html.setAttribute('data-cor', homes[i][0]);
+        html.setAttribute('data-desenho', homes[i][1]);
       }
       proximaCor();
+      var recarregou = false;
       try {
-        if (sessionStorage.getItem('pluma')) html.classList.remove('abertura');
+        var nav = performance.getEntriesByType('navigation')[0];
+        recarregou = nav ? nav.type === 'reload' : performance.navigation.type === 1;
+      } catch (e) {}
+      try {
+        if (sessionStorage.getItem('pluma') && !recarregou) html.classList.remove('abertura');
         else sessionStorage.setItem('pluma', '1');
       } catch (e) {}
       addEventListener('pageshow', function (e) {

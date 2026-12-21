@@ -32,8 +32,13 @@ body {
 
 main { flex: 1; }
 img { display: block; max-width: 100%; }
-a { color: inherit; text-decoration: none; }
-a:hover, [aria-current] { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+/* tudo o que se clica tem a barrinha embaixo (o sublinhado), sempre; ao passar o mouse ela engrossa.
+   A página em que se está (em Anteriores · Atual · Futuras) fica sem barrinha: é onde você já está.
+   Nas listas, só o nome leva a barrinha (a linha inteira continua clicável).
+   Imagens e a seta de volta não têm texto, então não levam barrinha */
+a { color: inherit; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+a[aria-current="page"] { text-decoration: none; }
 :focus-visible { outline: 1px solid var(--vermelho); outline-offset: 6px; }
 ::selection { background: var(--vermelho); color: var(--branco); }
 
@@ -68,19 +73,17 @@ h1, h2 { font-size: inherit; font-weight: 700; text-transform: uppercase; text-w
 
 .inicio { overflow: hidden; }
 
-/* home em três cores, que se alternam a cada volta para a home (o script no index.html põe
+/* home em duas cores, que se alternam a cada volta para a home (o script no index.html põe
    data-cor no <html>; sem ele, fica a vermelha):
    vermelha: fundo vermelho; textos, logo e desenho brancos
-   preta:    fundo preto; logo vermelho; textos e desenho brancos
    branca:   fundo branco; textos, logo e desenho vermelhos
    O fundo é o da página toda, para cobrir também o alto da tela no celular, onde o desenho
    começa mais embaixo. As linhas que cortam a bola vazam e mostram o fundo (ver o logo no index.html). */
 html:has(.inicio)               { --fundo: var(--vermelho); --tinta: var(--branco);   --bola: var(--branco);   background: var(--fundo); }
-html[data-cor="preto"]:has(.inicio)  { --fundo: #000;           --tinta: var(--branco);   --bola: var(--vermelho); }
 html[data-cor="branco"]:has(.inicio) { --fundo: var(--branco);  --tinta: var(--vermelho); --bola: var(--vermelho); }
 /* O desenho de linha fica deitado (girado 90° para a esquerda) e inteiro. É um SVG de linhas finas
    (1px, que não engrossam nem afinam com o tamanho da tela), em dois arquivos já pintados:
-   linhas brancas (vermelha e preta) e vermelhas (branca). Não dá para usar um só como máscara
+   linhas brancas (na vermelha) e vermelhas (na branca). Não dá para usar um só como máscara
    e pintar pelo CSS: aberto direto do disco, o navegador bloqueia a máscara e o desenho some.
    Ele é o maior que cabe dentro da margem do site, com a margem de cima e a da esquerda um pouco
    maiores: assim desce e vai para a direita (uns 30px e 18px numa tela de 1440 × 820) e fica 8%
@@ -94,13 +97,41 @@ html[data-cor="branco"]:has(.inicio) { --fundo: var(--branco);  --tinta: var(--v
   background: url("../assets/inicio-fundo-branco.svg") center / contain no-repeat content-box;
 }
 html[data-cor="branco"] .inicio::before { background-image: url("../assets/inicio-fundo-vermelho.svg"); }
+/* segundo desenho (o da v19), que se alterna com o primeiro (data-desenho="2", posto pelo script
+   do index.html junto com a cor; aparece nas duas cores). Ele tem o tamanho do primeiro: a mesma
+   altura (--alt, a do primeiro desenho com contain na mesma caixa). A bola fica no meio da tela,
+   como sempre, e o desenho é que se move: fica posto de modo que o vão à esquerda do centro do
+   leque de linhas, o ponto (593, 648) do desenho (1600 × 1262), caia no centro da bola. Ali a bola
+   se encaixa, por cima do desenho (o vão tem raio 66 unidades: uns 38px numa tela de 1206, e a
+   bola, 31px). --esc é o tamanho de uma unidade; ele só diminui se o desenho, assim posto, fosse
+   passar da margem do site ou chegar a menos de 24px do menu (a ponta esquerda do desenho, na
+   unidade 48, não passa da palavra mais larga do menu, que vai até 7.3 × --corpo).
+   O desenho é posto a partir da borda da tela (origin border-box), e não da caixa do primeiro */
+html[data-desenho="2"] .inicio::before {
+  --alt: min((100vw - 2 * var(--margem) - 4.5vh) * .65875, 100vh - 2 * var(--margem) - 7.5vh);
+  --esc: min(var(--alt) / 1262, (50vh - var(--margem)) / 648, (50vh - var(--margem)) / 614,
+             (50vw - var(--margem)) / 593, (50vw - var(--margem)) / 1007,
+             (50vw - var(--margem) - 7.3 * var(--corpo) - 24px) / 545);
+  background-image: url("../assets/inicio-fundo2-branco.svg");
+  background-origin: border-box;
+  background-clip: border-box;
+  background-size: calc(var(--esc) * 1600) calc(var(--esc) * 1262);
+  background-position: calc(50vw - var(--esc) * 593) calc(50vh - var(--esc) * 648);
+}
+html[data-desenho="2"][data-cor="branco"] .inicio::before { background-image: url("../assets/inicio-fundo2-vermelho.svg"); }
 /* no celular o desenho é estreito e a bola cairia no meio dele: ali ele fica embaixo do logo,
    no espaço entre a bola (24px abaixo dela) e a margem de baixo. O topo repete a conta
-   do centro da bola no celular (ver .logo no fim do arquivo) */
+   do centro da bola no celular (ver .logo no fim do arquivo). Os dois desenhos ficam assim */
 @media (max-width: 760px) {
   .inicio::before {
     top: calc(max(50%, calc(307px + 24px + var(--logo) * .59574)) + var(--raio-bola) + 24px);
     padding: 0 var(--margem) var(--margem);
+    background-position: center top;
+  }
+  html[data-desenho="2"] .inicio::before {
+    background-origin: content-box;
+    background-clip: content-box;
+    background-size: contain;
     background-position: center top;
   }
 }
@@ -114,7 +145,7 @@ html[data-cor="branco"] .inicio::before { background-image: url("../assets/inici
 
 /* a home (e Contatos, que se mede pela bola do logo) não rola: sem a faixa reservada
    à barra de rolagem, o centro é o centro real da tela */
-html:has(.inicio, .desenho) { scrollbar-gutter: auto; }
+html:has(.inicio, .mapa) { scrollbar-gutter: auto; }
 
 /* largura do logo da home; o raio da bola é 29.7 / 176 dela */
 :root { --logo: clamp(150px, 15.4vw, 300px); --raio-bola: calc(var(--logo) * .16875); }
@@ -140,14 +171,16 @@ html:has(.inicio, .desenho) { scrollbar-gutter: auto; }
 .logo img, .logo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* Abertura: os traços descem do céu, o círculo sobe da terra, o logo se forma e fica;
-   aí o nome e o menu aparecem no canto.
-   Roda só na primeira chegada à home na visita (classe .abertura, no <html> do index; nas voltas
-   o script a tira e tudo já aparece no lugar). Todos os tempos e esperas são divididos pelo ritmo. */
+   quando ele se encaixa (aos 3.1s), o desenho do fundo aparece; logo depois, o nome e o menu no canto.
+   Roda na primeira chegada à home na visita e a cada recarregada (classe .abertura, no <html> do
+   index; nas voltas das outras páginas o script a tira e tudo já aparece no lugar).
+   Todos os tempos e esperas são divididos pelo ritmo. */
 .abertura { --ritmo: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .abertura .tracos  { animation: do-ceu calc(2.6s / var(--ritmo)) cubic-bezier(.6, 0, .15, 1) calc(.5s / var(--ritmo)) both; }
   .abertura .circulo { animation: da-terra calc(2.6s / var(--ritmo)) cubic-bezier(.6, 0, .15, 1) calc(.5s / var(--ritmo)) both; }
   .abertura .cortes  { animation: surgir calc(.5s / var(--ritmo)) linear calc(2.9s / var(--ritmo)) both; }
+  .abertura .inicio::before { animation: surgir calc(.9s / var(--ritmo)) ease calc(3.1s / var(--ritmo)) both; }
   .abertura .inicio main { animation: surgir calc(.9s / var(--ritmo)) ease calc(3.4s / var(--ritmo)) both; }
 }
 /* os traços partem do canto superior esquerdo (descontando o deslocamento acima);
@@ -193,8 +226,9 @@ figure figcaption { margin-top: .6em; }
 .item .texto p + p { margin-top: 0; }
 .item .texto .quando { margin-top: 1.35em; }
 a.item .campo { transition: background-color .5s ease; }
-a.item:hover { text-decoration: none; }
-a.item:hover h2 { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+a.item { text-decoration: none; }
+a.item h2 { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+a.item:hover h2 { text-decoration-thickness: 2px; }
 a.item:hover .campo { background: var(--vermelho); }
 
 /* listas de linhas (exposições anteriores, apoiadores): cada linha é um li com um bloco dentro
@@ -202,16 +236,17 @@ a.item:hover .campo { background: var(--vermelho); }
    o segundo dado a partir da 6, o terceiro a partir da 9 */
 .lista { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: 2em; list-style: none; padding: 0; }
 .lista li, .lista li > * { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
-.lista a:hover { text-decoration: none; }
-.lista a:hover .titulo strong { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+.lista a { text-decoration: none; }
+.lista a .titulo strong { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+.lista a:hover .titulo strong { text-decoration-thickness: 2px; }
 .lista .titulo { grid-column: 1 / 5; text-transform: uppercase; }
 .lista li > * > :nth-child(2) { grid-column: 6 / 9; }    /* artista · logo */
 .lista li > * > :nth-child(3) { grid-column: 9 / 12; }   /* datas · o que apoia */
 
-/* apoiadores: o logo fica na linha, todos na mesma caixa (desenhados em 3 × 1) */
-.lista-marcas { row-gap: 2.6em; }
+/* apoiadores: o logo fica na linha, todos na mesma caixa (desenhados em 3 × 1), da altura de uma
+   linha de texto: assim as linhas têm o mesmo espaçamento das outras listas (Projetos) */
 .lista-marcas li > * { align-items: center; }
-.lista .marca { width: 13em; max-width: 100%; height: auto; }
+.lista .marca { width: auto; height: 1.35em; }
 
 /* página de cada apoiador: agradecimento e história à esquerda, logo ao lado, a partir da 6 */
 .marca-apoiador { grid-column: 6 / 9; }
@@ -230,22 +265,30 @@ a.item:hover .campo { background: var(--vermelho); }
 .indice li a { display: inline-block; padding: .2em .6em; margin-inline: -.6em; }
 .indice li span { display: inline-block; padding-block: .2em; }   /* linhas que não são link: mesma altura */
 
-/* Contatos: um desenho medido pela bola do logo da home, com a largura do logo.
-   Na horizontal, centrado pela bola (o centro da tela); na vertical, a linha de base do desenho
-   fica na base da bola, a tangente de baixo. --base diz onde está essa linha, em % da altura
-   do desenho a partir do topo (sem ela, é a borda de baixo) */
-.desenho {
+/* Contatos: o mapa do endereço, um quadrado mais ou menos do tamanho do logo da home, no lugar dele:
+   a ponta do pino (o número 284) fica onde fica o centro da bola, o centro da tela.
+   O desenho (no contato.html) é medido em metros: 900 m de lado, para mostrar a Faria Lima e a
+   Rebouças; avenidas de 30 m, ruas de 9 m, letras de 42 m. Tudo cresce e diminui junto com o
+   quadrado, que não fica menor que 240px para os nomes continuarem legíveis.
+   Chão branco com contorno vermelho fino; ruas e pino vermelhos; os nomes das duas avenidas
+   (Faria Lima e Rebouças) em branco, escritos por cima delas. O crédito do OpenStreetMap vai embaixo,
+   fora do quadrado */
+.mapa {
+  --lado: max(240px, var(--logo) * 1.2);
   position: fixed;
   left: 50%;
-  top: calc(50% + var(--raio-bola));
-  width: var(--logo);
-  translate: -50% calc(-1 * var(--base, 100%));
-  pointer-events: none;
+  top: 50%;
+  width: var(--lado);
+  translate: -50% calc(var(--lado) / -2);
 }
-.desenho img { width: 100%; height: auto; }
-/* as cerâmicas da parede: 1,5 vez a largura do logo; a base é a borda de baixo
-   das peças mais baixas, que é a borda de baixo do desenho */
-.ceramica { width: calc(var(--logo) * 1.5); }
+.mapa > a { display: block; }
+.mapa svg { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.mapa .chao { fill: var(--branco); stroke: var(--vermelho); stroke-width: 2px; vector-effect: non-scaling-stroke; }   /* contorno de 1px (a outra metade fica fora do quadrado) */
+.mapa .rua { fill: none; stroke: var(--vermelho); stroke-linecap: round; stroke-linejoin: round; }
+/* os nomes vão em branco por cima da avenida, no meio entre as duas pistas */
+.mapa text { fill: var(--branco); font-size: 42px; text-anchor: middle; dominant-baseline: central; }
+.mapa .pino { fill: var(--vermelho); stroke: var(--branco); stroke-width: 6px; paint-order: stroke; }
+.mapa figcaption { font-size: .7em; }
 
 /* título que só os leitores de tela leem */
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -276,7 +319,6 @@ a.item:hover .campo { background: var(--vermelho); }
   .mostra { row-gap: 56px; }
   .lista { row-gap: 2.2em; }
   .lista li > * { display: flex; flex-direction: column; align-items: flex-start; }   /* no celular, uma informação por linha */
-  .lista .marca { width: 9.5em; margin-block: .7em; }
   .marca-apoiador { grid-column: 1 / 8; }
   .diagramas { grid-column: 1 / -1; flex-direction: column; align-items: flex-start; row-gap: 40px; }
   .diagramas img:first-child { flex: none; width: 100%; }
@@ -292,10 +334,11 @@ a.item:hover .campo { background: var(--vermelho); }
      que acaba em 307px (o menu da home é 1,15 vez maior); nas outras telas a bola segue no centro.
      .59574 = (150.89 − 46.04) / 176, da ponta do traço até o centro da bola, em larguras do logo */
   .logo { --centro-y: max(50%, calc(307px + 24px + var(--logo) * .59574)); }
-  /* Contatos: em celular de tela baixa a bola sobe e as cerâmicas encostariam no texto.
-     Ali elas descem só o necessário para ficar a 56px (o respiro da malha no celular) abaixo do texto,
-     que acaba em 302px; nas outras telas seguem na base da bola. 1.5 × 508 / 1323 = altura do desenho */
-  .ceramica { top: max(calc(50% + var(--raio-bola)), calc(302px + 56px + var(--logo) * 1.5 * 508 / 1323)); }
+  /* Contatos: em celular de tela baixa o centro sobe e o mapa encostaria no texto.
+     Ali ele desce só o necessário para ficar a 56px (o respiro da malha no celular) abaixo do texto,
+     que acaba em 278px; nas outras telas segue no centro. Ele não fica preso na tela: num celular
+     bem baixo, a página rola até o crédito */
+  .mapa { position: absolute; top: max(50%, calc(278px + 56px + var(--lado) / 2)); padding-bottom: var(--margem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
