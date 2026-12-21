@@ -290,9 +290,9 @@ a.item:hover .campo { background: var(--vermelho); }
 .indice ul + ul { margin-top: 1.35em; }
 .indice li a { display: inline-block; padding: .2em .6em; margin-inline: -.6em; }
 .indice li span { display: inline-block; padding-block: .2em; }   /* linhas que não são link: mesma altura */
-.indice li span span { display: inline; padding-block: 0; }   /* o traço, com os espaços em volta */
-/* Contatos: ícones de Instagram e de e-mail antes do traço, em linha fina como a seta de volta,
-   na altura das letras */
+.indice .traco { display: inline; padding-block: 0; }   /* o traço, com os espaços em volta */
+/* Contatos: ícones antes do traço, na altura das letras: Instagram e e-mail em linha fina como
+   a seta de volta; no endereço, o pino do mapa (cheio, com o furo) */
 .icone { display: inline-block; width: 1em; height: 1em; vertical-align: -.15em; overflow: visible; fill: none; stroke: currentColor; }
 .icone > * { stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .icone .ponto { fill: currentColor; stroke: none; }
