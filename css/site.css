@@ -291,6 +291,12 @@ a.item:hover .campo { background: var(--vermelho); }
 .indice li a { display: inline-block; padding: .2em .6em; margin-inline: -.6em; }
 .indice li span { display: inline-block; padding-block: .2em; }   /* linhas que não são link: mesma altura */
 .indice .traco { display: inline; padding-block: 0; }   /* o traço, com os espaços em volta */
+/* Contatos: uma lista só, com o espaçamento do menu da home. Lá tudo é 1.15 vez maior; aqui a letra
+   fica no tamanho das outras páginas e só as distâncias crescem: cada linha com 1.75em × 1.15 = 2.0125em
+   (respiro de .33125em em cima e embaixo) e o mesmo vão entre o título e a primeira linha
+   (3.335em do alto do título ao alto da letra, como na home: 1.35em de título + 1.65375em + .33125em) */
+.indice.contatos h1 { margin-bottom: 1.65375em; }
+.indice.contatos li > a, .indice.contatos li > span { padding-block: .33125em; }
 /* Contatos: ícones antes do traço, na altura das letras: Instagram e e-mail em linha fina como
    a seta de volta; no endereço, o pino do mapa (cheio, com o furo) */
 .icone { display: inline-block; width: 1em; height: 1em; vertical-align: -.15em; overflow: visible; fill: none; stroke: currentColor; }
@@ -373,9 +379,9 @@ a.item:hover .campo { background: var(--vermelho); }
   .logo { --centro-y: max(50%, calc(307px + 24px + var(--logo) * .59574)); }
   /* Contatos: em celular de tela baixa o centro sobe e o mapa encostaria no texto.
      Ali ele desce só o necessário para ficar a 56px (o respiro da malha no celular) abaixo do texto,
-     que acaba em 253px; nas outras telas segue no centro. Ele não fica preso na tela: num celular
+     que acaba em 250px; nas outras telas segue no centro. Ele não fica preso na tela: num celular
      bem baixo, a página rola até o crédito */
-  .mapa { position: absolute; top: max(50%, calc(253px + 56px + var(--lado) / 2)); padding-bottom: var(--margem); }
+  .mapa { position: absolute; top: max(50%, calc(250px + 56px + var(--lado) / 2)); padding-bottom: var(--margem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
