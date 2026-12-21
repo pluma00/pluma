@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encantarias · Pluma</title>
+  <meta name="description" content="Espaço de exposição, difusão e produção de arte contemporânea em São Paulo.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;700&display=swap">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="cabeca">
+    <a class="voltar" href="index.html" aria-label="Voltar ao menu principal"><svg viewBox="0 0 32 16" aria-hidden="true"><path d="M31 8H1.5M8.5 1 1.5 8l7 7"/></svg></a>
+  </header>
+
+  <!-- Programação: uma exposição por página, com o título no lugar de sempre, o texto no meio da malha
+       e as imagens embaixo
+       (ver .expo no css/site.css). As setas dos lados passam de uma para outra:
+       à esquerda as anteriores, à direita as futuras; a atual do salão é a do meio, e a do jardim
+       vem logo à direita. A primeira linha do texto diz se é anterior, em cartaz ou futura -->
+  <main id="conteudo" class="pagina malha expo">
+    <hgroup>
+      <h1>Encantarias</h1>
+      <p class="subtitulo">Salão</p>
+    </hgroup>
+    <div class="texto">
+      <p class="solto"><span class="quando">Exposição futura</span><br>André Bonani<br>Abertura 13.03.2027</p>
+    </div>
+    <figure class="media" style="--prop: 4 / 5">
+      <div class="campo"><img src="assets/expo/andre-bonani.jpg" width="1298" height="1623" alt="Cilindro de cobre sobre piso de cimento, coroado por palha da costa desfiada e uma cabaça, com fios de cobre enrolados em volta."></div>
+    </figure>
+  </main>
+
+  <nav class="setas" aria-label="Outras exposições">
+    <a class="seta antes" href="exposicao-da-costa-a-baia.html" aria-label="Antes: Da Costa a Baía" title="Da Costa a Baía"><svg viewBox="0 0 32 16" aria-hidden="true"><path d="M31 8H1.5M8.5 1 1.5 8l7 7"/></svg></a>
+  </nav>
+</body>
+</html>

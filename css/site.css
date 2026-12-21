@@ -233,16 +233,38 @@ figure figcaption { margin-top: .6em; }
 .media { grid-column: 6 / 10; }
 .recuada { grid-column: 9 / 12; --prop: 2 / 3; }
 
-/* Exposições (as páginas com Anteriores · Atual · Futuras no topo): as imagens ficam lado a lado,
-   em duas colunas iguais da malha (6–9 e 9–12, o respiro da direita fica), alinhadas pelo alto
-   e começando na altura do texto, e não do título: descem o título e o subtítulo (2 × 1.35em)
-   e o respiro embaixo deles (4.5em; nas Futuras não há respiro). No celular fica como era */
+/* Programação: uma exposição por página. Título e subtítulo no lugar de sempre (colunas 1–4);
+   o texto (quando, artista, datas e o texto) logo abaixo, no meio da malha, alinhado à esquerda
+   como no resto do site. As imagens vêm embaixo, também centradas: duas lado a lado nas colunas
+   4–6 e 7–9, alinhadas pelo alto; uma só (nas futuras), nas colunas 5–8. O texto tem sempre
+   a largura das imagens, de uma borda à outra.
+   Entre o título e o texto e entre o texto e as imagens, o respiro de sempre embaixo do título
+   (4.5em). No celular fica como nas outras páginas */
+.expo > hgroup { grid-column: 1 / 5; }
 @media (min-width: 761px) {
-  .pagina:has(> .topo-pagina) figure { align-self: start; margin-top: calc(2 * 1.35em + 4.5em); }
-  .pagina:has(> .topo-pagina) .texto + figure { grid-column: 6 / 9; }
-  .pagina:has(> .topo-pagina) figure + figure { grid-column: 9 / 12; }
-  .pagina:has(> .topo-pagina) .item figure { margin-top: calc(2 * 1.35em); }
+  .expo { row-gap: 4.5em; }
+  .expo .texto { grid-column: 5 / 9; grid-row: 2; }   /* na linha de baixo do título, não ao lado dele */
+  /* o texto vai sempre de uma borda à outra das imagens: com duas imagens (4–9), ele se alarga junto */
+  .expo:has(figure + figure) .texto { grid-column: 4 / 10; }
+  .expo figure { align-self: start; }
+  .expo .texto + figure { grid-column: 4 / 7; }
+  .expo figure + figure { grid-column: 7 / 10; }
+  .expo .texto + figure:last-child { grid-column: 5 / 9; }
 }
+
+/* as setas dos lados, que passam de uma exposição para outra (à esquerda as anteriores, à direita
+   as futuras). Desenho e tamanho da seta de volta. Ficam presas no meio da altura da tela:
+   a da esquerda na borda, com a ponta na margem, embaixo da seta de volta; a da direita no meio
+   da coluna 12. Com o texto e as imagens no meio, as duas ficam no branco dos lados.
+   --coluna é a largura de uma coluna da malha */
+.seta { position: fixed; top: 50%; z-index: 2; padding: .6em; translate: -50% -50%;
+        --coluna: calc((100% - 2 * var(--margem) - 11 * var(--calha)) / 12); }
+.seta.antes  { left: calc(var(--margem) - .6em); translate: 0 -50%; }
+.seta.depois { left: calc(var(--margem) + 11 * (var(--coluna) + var(--calha)) + var(--coluna) / 2); }
+.seta svg { display: block; width: clamp(28px, 2.2vw, 44px); height: auto; overflow: visible; fill: none; stroke: currentColor; transition: transform .3s ease; }
+.seta path { stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.seta.antes:hover svg  { transform: translateX(-4px); }
+.seta.depois:hover svg { transform: translateX(4px); }
 
 /* listas (exposições, projetos): cada item é uma linha da malha;
    quando é link, a linha inteira é clicável */
@@ -367,6 +389,12 @@ a.item:hover .campo { background: var(--vermelho); }
   .diagramas img:last-child { flex: none; width: 92.9%; }
   .larga { grid-column: 1 / -1; }
   .folhas { grid-column: 1 / -1; }
+  /* Programação: no celular as setas descem para uma faixa presa embaixo da tela, com o fundo branco
+     (como a faixa da seta de volta, em cima): a de antes no canto esquerdo, a de depois no direito */
+  .expo > hgroup { grid-column: 1 / -1; margin-bottom: calc(2.7em - 56px); }   /* o respiro de sempre embaixo do título */
+  .setas { position: fixed; inset: auto 0 0; z-index: 2; display: flex; padding: var(--margem); background: var(--branco); }
+  .seta, .seta.antes { position: static; translate: none; margin: -.6em; }
+  .seta.depois { margin-left: auto; }
   .texto:has(> h1:first-child) + .capa { margin-top: 0; }   /* no celular a capa vem embaixo do texto */
   .media { grid-column: 1 / 10; }
   .recuada { grid-column: 6 / -1; }
