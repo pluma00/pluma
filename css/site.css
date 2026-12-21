@@ -290,6 +290,12 @@ a.item:hover .campo { background: var(--vermelho); }
 .indice ul + ul { margin-top: 1.35em; }
 .indice li a { display: inline-block; padding: .2em .6em; margin-inline: -.6em; }
 .indice li span { display: inline-block; padding-block: .2em; }   /* linhas que não são link: mesma altura */
+.indice li span span { display: inline; padding-block: 0; }   /* o traço, com os espaços em volta */
+/* Contatos: ícones de Instagram e de e-mail antes do traço, em linha fina como a seta de volta,
+   na altura das letras */
+.icone { display: inline-block; width: 1em; height: 1em; vertical-align: -.15em; overflow: visible; fill: none; stroke: currentColor; }
+.icone > * { stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.icone .ponto { fill: currentColor; stroke: none; }
 
 /* Contatos: o mapa do endereço, um quadrado mais ou menos do tamanho do logo da home, no lugar dele:
    a ponta do pino (o número 284) fica onde fica o centro da bola, o centro da tela.
@@ -367,9 +373,9 @@ a.item:hover .campo { background: var(--vermelho); }
   .logo { --centro-y: max(50%, calc(307px + 24px + var(--logo) * .59574)); }
   /* Contatos: em celular de tela baixa o centro sobe e o mapa encostaria no texto.
      Ali ele desce só o necessário para ficar a 56px (o respiro da malha no celular) abaixo do texto,
-     que acaba em 278px; nas outras telas segue no centro. Ele não fica preso na tela: num celular
+     que acaba em 253px; nas outras telas segue no centro. Ele não fica preso na tela: num celular
      bem baixo, a página rola até o crédito */
-  .mapa { position: absolute; top: max(50%, calc(278px + 56px + var(--lado) / 2)); padding-bottom: var(--margem); }
+  .mapa { position: absolute; top: max(50%, calc(253px + 56px + var(--lado) / 2)); padding-bottom: var(--margem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
