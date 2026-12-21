@@ -233,6 +233,17 @@ figure figcaption { margin-top: .6em; }
 .media { grid-column: 6 / 10; }
 .recuada { grid-column: 9 / 12; --prop: 2 / 3; }
 
+/* Exposições (as páginas com Anteriores · Atual · Futuras no topo): as imagens ficam lado a lado,
+   em duas colunas iguais da malha (6–9 e 9–12, o respiro da direita fica), alinhadas pelo alto
+   e começando na altura do texto, e não do título: descem o título e o subtítulo (2 × 1.35em)
+   e o respiro embaixo deles (4.5em; nas Futuras não há respiro). No celular fica como era */
+@media (min-width: 761px) {
+  .pagina:has(> .topo-pagina) figure { align-self: start; margin-top: calc(2 * 1.35em + 4.5em); }
+  .pagina:has(> .topo-pagina) .texto + figure { grid-column: 6 / 9; }
+  .pagina:has(> .topo-pagina) figure + figure { grid-column: 9 / 12; }
+  .pagina:has(> .topo-pagina) .item figure { margin-top: calc(2 * 1.35em); }
+}
+
 /* listas (exposições, projetos): cada item é uma linha da malha;
    quando é link, a linha inteira é clicável */
 .item { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
