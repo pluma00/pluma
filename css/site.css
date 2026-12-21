@@ -54,6 +54,17 @@ h1, h2 { font-size: inherit; font-weight: 700; text-transform: uppercase; text-w
 /* ---------- cabeçalho: só a seta de volta ao menu principal ---------- */
 
 .cabeca { position: relative; z-index: 2; padding: var(--margem) var(--margem) 0; }
+/* a seta fica sempre à vista: a faixa de cima gruda no alto da tela quando se rola a página,
+   com o fundo branco da página (o que passa por baixo some atrás dela) e uma margem embaixo
+   da seta. A margem negativa devolve essa margem ao conteúdo: na página parada, nada muda de lugar.
+   A home não tem seta (só o lugar dela, invisível) e não rola: lá a faixa continua transparente */
+body:not(.inicio) .cabeca {
+  position: sticky;
+  top: 0;
+  background: var(--branco);
+  padding-bottom: var(--margem);
+  margin-bottom: calc(-1 * var(--margem));
+}
 .voltar { display: inline-block; padding: .6em; margin: -.6em; }
 .voltar svg { display: block; width: clamp(28px, 2.2vw, 44px); height: auto; overflow: visible; fill: none; stroke: currentColor; transition: transform .3s ease; }
 .voltar path { stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -142,6 +153,9 @@ html[data-desenho="2"][data-cor="branco"] .inicio::before { background-image: ur
 .inicio :focus-visible { outline-color: var(--tinta); }
 .inicio ::selection { background: var(--tinta); color: var(--fundo); }
 .inicio main { font-size: 1.15em; }
+/* legenda dos desenhos: pequena, no canto de baixo do lado oposto ao texto (o direito),
+   dentro da margem do site, na cor da tinta */
+.legenda { position: fixed; right: var(--margem); bottom: var(--margem); font-size: .7em; }
 
 /* a home (e Contatos, que se mede pela bola do logo) não rola: sem a faixa reservada
    à barra de rolagem, o centro é o centro real da tela */
@@ -180,7 +194,8 @@ html:has(.inicio, .mapa) { scrollbar-gutter: auto; }
   .abertura .tracos  { animation: do-ceu calc(2.6s / var(--ritmo)) cubic-bezier(.6, 0, .15, 1) calc(.5s / var(--ritmo)) both; }
   .abertura .circulo { animation: da-terra calc(2.6s / var(--ritmo)) cubic-bezier(.6, 0, .15, 1) calc(.5s / var(--ritmo)) both; }
   .abertura .cortes  { animation: surgir calc(.5s / var(--ritmo)) linear calc(2.9s / var(--ritmo)) both; }
-  .abertura .inicio::before { animation: surgir calc(.9s / var(--ritmo)) ease calc(3.1s / var(--ritmo)) both; }
+  .abertura .inicio::before,
+  .abertura .legenda { animation: surgir calc(.9s / var(--ritmo)) ease calc(3.1s / var(--ritmo)) both; }   /* a legenda vem com o desenho */
   .abertura .inicio main { animation: surgir calc(.9s / var(--ritmo)) ease calc(3.4s / var(--ritmo)) both; }
 }
 /* os traços partem do canto superior esquerdo (descontando o deslocamento acima);
@@ -304,6 +319,9 @@ a.item:hover .campo { background: var(--vermelho); }
    uma embaixo da outra, da coluna 1 à 11 (o respiro da direita fica), sem passar da altura da tela.
    O cinza do campo vazio aparece enquanto cada página carrega */
 .texto:has(+ .folhas) hgroup { margin-bottom: 0; }
+/* página de cada catálogo: a capa ao lado começa na altura do texto, e não do título
+   (desce a linha do título, 1.35em, mais o respiro embaixo dele, 4.5em) */
+.texto:has(> h1:first-child) + .capa { margin-top: calc(1.35em + 4.5em); }
 .folhas { grid-column: 1 / 12; list-style: none; padding: 0; display: grid; row-gap: var(--calha); }
 .folhas img { width: min(100%, calc((100svh - 2 * var(--margem)) * 1800 / 1012)); height: auto; background: var(--vazio); }
 
@@ -325,6 +343,7 @@ a.item:hover .campo { background: var(--vermelho); }
   .diagramas img:last-child { flex: none; width: 92.9%; }
   .larga { grid-column: 1 / -1; }
   .folhas { grid-column: 1 / -1; }
+  .texto:has(> h1:first-child) + .capa { margin-top: 0; }   /* no celular a capa vem embaixo do texto */
   .media { grid-column: 1 / 10; }
   .recuada { grid-column: 6 / -1; }
   .item { row-gap: 20px; }
