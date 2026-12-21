@@ -257,6 +257,13 @@ a.item:hover .campo { background: var(--vermelho); }
 .diagramas img:first-child { flex: 0 1 45%; }
 .diagramas img:last-child { flex: 0 1 41.8%; }   /* 1612 / 1735 × 45%: mesma escala do primeiro */
 
+/* catálogo aberto no próprio site (Projetos › Anteriores): as páginas do PDF viraram imagens,
+   uma embaixo da outra, da coluna 1 à 11 (o respiro da direita fica), sem passar da altura da tela.
+   O cinza do campo vazio aparece enquanto cada página carrega */
+.texto:has(+ .folhas) hgroup { margin-bottom: 0; }
+.folhas { grid-column: 1 / 12; list-style: none; padding: 0; display: grid; row-gap: var(--calha); }
+.folhas img { width: min(100%, calc((100svh - 2 * var(--margem)) * 1800 / 1012)); height: auto; background: var(--vazio); }
+
 /* ---------- telas pequenas ---------- */
 
 @media (max-width: 760px) {
@@ -275,6 +282,7 @@ a.item:hover .campo { background: var(--vermelho); }
   .diagramas img:first-child { flex: none; width: 100%; }
   .diagramas img:last-child { flex: none; width: 92.9%; }
   .larga { grid-column: 1 / -1; }
+  .folhas { grid-column: 1 / -1; }
   .media { grid-column: 1 / 10; }
   .recuada { grid-column: 6 / -1; }
   .item { row-gap: 20px; }
